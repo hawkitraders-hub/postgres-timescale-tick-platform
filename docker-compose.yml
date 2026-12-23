@@ -1,0 +1,11 @@
+# Local demo only. Ports are bound to this machine and moved off the defaults
+# so they do not clash with databases you already run.
+services:
+  postgres:
+    image: timescale/timescaledb:2.17.2-pg16
+    environment: {POSTGRES_USER: demo, POSTGRES_PASSWORD: demo, POSTGRES_DB: ticks_demo}
+    ports: ["127.0.0.1:5433:5432"]
+  mysql:
+    image: mysql:8.0
+    environment: {MYSQL_USER: demo, MYSQL_PASSWORD: demo, MYSQL_DATABASE: ticks_demo, MYSQL_RANDOM_ROOT_PASSWORD: "yes"}
+    ports: ["127.0.0.1:3307:3306"]

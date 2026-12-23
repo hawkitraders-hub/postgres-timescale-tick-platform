@@ -1,0 +1,32 @@
+name: tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: timescale/timescaledb:2.17.2-pg16
+        env: {POSTGRES_USER: demo, POSTGRES_PASSWORD: demo, POSTGRES_DB: ticks_demo}
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U demo -d ticks_demo"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mysql:
+        image: mysql:8.0
+        env: {MYSQL_USER: demo, MYSQL_PASSWORD: demo, MYSQL_DATABASE: ticks_demo, MYSQL_RANDOM_ROOT_PASSWORD: "yes"}
+        ports: ["3307:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -u demo -pdemo"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -v
+      - run: python run_demo.py
